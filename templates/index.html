@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Quote Generator | Daily Inspiration</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="{{ url_for('static', filename='script.js') }}"
+            defer></script>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+    <header>
+        <div class="logo">✦</div>
+        <h1>Quote Generator</h1>
+        <p>A little inspiration goes a long way.</p>
+    </header>
+
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+
+    <!-- Main Quote Section -->
+    <section class="quote-card">
+
+        <div class="quote-icon">“</div>
+
+        <span class="tag">DAILY INSPIRATION</span>
+
+        <p id="current-quote" class="quote-text">
+            {% if history %}
+                {{ history[0].quote }}
+            {% else %}
+                Your daily dose of inspiration starts here.
+            {% endif %}
+        </p>
+
+        <p id="current-author" class="author">
+            {% if history %}
+                — {{ history[0].author }}
+            {% else %}
+                — Quote Generator
+            {% endif %}
+        </p>
+
+        <div class="quote-actions">
+
+            <button id="generate-btn" class="generate-btn">
+                ✨ Generate New Quote
+            </button>
+
+            <button id="copy-btn" class="secondary-btn">
+                📋 Copy Quote
+            </button>
+
+        </div>
+
+        <!-- Loading Animation -->
+        <div id="loader" class="loader hidden">
+            <div class="spinner"></div>
+            <p>Finding inspiration...</p>
+        </div>
+
+    </section>
+
+    <!-- History Section -->
+    <section class="history-section">
+
+        <div class="history-header">
+            <div>
+                <h2>Your Collection</h2>
+                <p class="subtitle">Your previously discovered quotes</p>
+            </div>
+
+            <button id="clear-btn" class="clear-btn">
+                Clear All
+            </button>
+        </div>
+
+        <!-- Search -->
+        <div class="search-box">
+            <span>🔍</span>
+            <input
+                type="text"
+                id="search-input"
+                placeholder="Search quotes or authors..."
+            >
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-buttons">
+
+            <button class="filter-btn active" data-filter="all">
+                All Quotes
+            </button>
+
+            <button class="filter-btn" data-filter="favorites">
+                ❤️ Favorites
+            </button>
+
+            <button class="filter-btn" data-filter="recent">
+                🕒 Recent
+            </button>
+
+        </div>
+
+        <!-- History List -->
+        <div id="history-list">
+
+            {% for item in history %}
+
+            <div class="history-card"
+                 data-id="{{ item._id }}"
+                 data-quote="{{ item.quote|e }}"
+                 data-author="{{ item.author|e }}"
+                 data-favorite="{{ 'true' if item.get('is_favorite', false) else 'false' }}"
+                 data-created="{{ item.created_at.isoformat() }}">
+
+                <div class="history-content">
+
+                    <p class="history-quote">
+                        {{ item.quote }}
+                    </p>
+
+                    <span class="history-author">
+                        — {{ item.author }}
+                    </span>
+
+                    <small class="history-date">
+                        {{ item.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                    </small>
+
+                </div>
+
+                <div class="card-actions">
+
+                    <button class="favorite-btn"
+                            title="Toggle favorite">
+                        {{ '❤️' if item.get('is_favorite', false) else '♡' }}
+                    </button>
+
+                    <button class="card-copy-btn"
+                            title="Copy quote">
+                        📋
+                    </button>
+
+                    <button class="delete-btn"
+                            title="Delete quote">
+                        🗑️
+                    </button>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div id="empty-message"
+             class="empty hidden">
+            No quotes found. Generate a new quote!
+        </div>
+
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        Made with ♥ using Python, Flask & MongoDB
+    </footer>
+
+</div>
+
+</body>
+</html>
